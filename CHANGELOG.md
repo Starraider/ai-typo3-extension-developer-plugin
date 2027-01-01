@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/Starraider/ai-typo3-extension-developer-plugin/compare/v1.1.0...v1.2.0) (2027-01-01)
+
+
+### Features
+
+* add typo3-security-audit skill for security and malware analysis in local DDEV ([c5fcf16](https://github.com/Starraider/ai-typo3-extension-developer-plugin/commit/c5fcf16cd57a012794eaf8510c2b87ec7d201bb4))
+
 ## [1.1.0](https://github.com/Starraider/ai-typo3-extension-developer-plugin/compare/v1.0.0...v1.1.0) (2026-09-29)
 
 
