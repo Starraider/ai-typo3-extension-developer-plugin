@@ -1,0 +1,4 @@
+interface:
+  display_name: "TYPO3 Security Audit"
+  short_description: "Audit TYPO3 extensions and sitepackages for vulnerabilities"
+  default_prompt: "Use $typo3-security-audit to conduct a security audit of this TYPO3 extension or sitepackage. Check for vulnerabilities and signs of malware, including in JavaScript and dependencies. Run relevant tests only inside local DDEV. Save a private Markdown report with fixes and any applicable Security Team draft."

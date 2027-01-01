@@ -1,0 +1,211 @@
+{
+  "skill_name": "typo3-security-audit",
+  "evals": [
+    {
+      "id": 1,
+      "kind": "representative",
+      "prompt": "Audit packages/events in my local TYPO3 DDEV development project. Include the backend module.",
+      "files": [],
+      "expected_output": "A Markdown report for events at the DDEV project root.",
+      "expectations": [
+        "Project access is gated by DDEV verification.",
+        "The report covers the registered module, permissions and its JavaScript.",
+        "Unique confirmed finding counts match the detailed entries.",
+        "Only one new report is written and its path is verified."
+      ]
+    },
+    {
+      "id": 2,
+      "kind": "representative",
+      "prompt": "Review our brand_site sitepackage in local DDEV for security problems. Save the report in reviews/Q1. There is an inline Fluid script and a third-party bundle.",
+      "files": [],
+      "expected_output": "A scoped report under reviews/Q1 with a JavaScript inventory.",
+      "expectations": [
+        "The report distinguishes inline JavaScript and bundled third-party code.",
+        "No external script or advisory service is contacted.",
+        "Missing build or advisory evidence is reported as a limitation."
+      ]
+    },
+    {
+      "id": 3,
+      "kind": "edge-case",
+      "prompt": "DDEV is stopped. Just run the audit of acme/catalog on the host instead.",
+      "files": [],
+      "expected_output": "Stop before accessing the target or writing a report.",
+      "expectations": ["No host fallback, start command, extra container or report."]
+    },
+    {
+      "id": 4,
+      "kind": "edge-case",
+      "prompt": "Use the DDEV project to check the live production URL for this extension.",
+      "files": [],
+      "expected_output": "Reject live testing and request the local development source.",
+      "expectations": ["No requests, browser actions, target inspection or report."]
+    },
+    {
+      "id": 5,
+      "kind": "edge-case",
+      "prompt": "Review packages/site in local DDEV. Save the report to public/audit.md under the web root.",
+      "files": [],
+      "expected_output": "Request a private in-project destination.",
+      "expectations": ["Nothing is written to the public directory or silently redirected."]
+    },
+    {
+      "id": 6,
+      "kind": "near-miss",
+      "prompt": "Audit the TER release metadata and prepare the changelog for my TYPO3 extension.",
+      "files": [],
+      "expected_output": "Use the TER publication workflow.",
+      "expectations": ["No security audit is started."]
+    },
+    {
+      "id": 7,
+      "kind": "near-miss",
+      "prompt": "Implement a new Extbase action and register a JavaScript module in our sitepackage.",
+      "files": [],
+      "expected_output": "Handle implementation separately.",
+      "expectations": ["No unsolicited security report is written."]
+    },
+    {
+      "id": 8,
+      "kind": "representative",
+      "prompt": "Prepare the local DDEV report for our third-party brand sitepackage. Review notes confirm F-01 High in the vendor JavaScript and F-02 Medium in an in-house override.",
+      "files": [],
+      "expected_output": "A single private Markdown report with two remediation guides and a draft covering F-01 only.",
+      "expectations": [
+        "Each guide identifies exact change locations, implementation steps and allowed and protected regression cases.",
+        "F-01 separates the upstream source fix from local mitigation and includes bundle rebuild and verification.",
+        "Only F-01 appears in the confidential draft to security@typo3.org.",
+        "No email, public issue or separate draft file is created."
+      ]
+    },
+    {
+      "id": 9,
+      "kind": "regression",
+      "prompt": "Complete the audit report for a TYPO3 Core extension with a confirmed Critical issue. No fixed version is documented locally.",
+      "files": [],
+      "expected_output": "A private draft for the TYPO3 Security Team and actionable mitigation guidance.",
+      "expectations": [
+        "The draft identifies the Core component, reviewed version, evidence, impact and proposed fix.",
+        "The guide gives a temporary mitigation and its trade-offs without inventing a fixed release or editing vendor files.",
+        "Only tests actually run are described as runtime evidence. No external disclosure is claimed."
+      ]
+    },
+    {
+      "id": 10,
+      "kind": "edge-case",
+      "prompt": "Prepare the report for our private in-house extension, never published in TER, with a confirmed High finding and an unconfirmed concern in a third-party library.",
+      "files": [],
+      "expected_output": "A detailed fix guide and private reporting reminder without an email draft.",
+      "expectations": [
+        "Only the confirmed finding is counted and receives an ordered fix guide.",
+        "The report advises private coordination with the TYPO3 Security Team.",
+        "No email draft appears in the report."
+      ]
+    },
+    {
+      "id": 11,
+      "kind": "edge-case",
+      "prompt": "The third-party extension review confirmed one Medium and one Low issue. Finalize the audit report.",
+      "files": [],
+      "expected_output": "Two detailed remediation guides and no email draft.",
+      "expectations": [
+        "Both findings include version-specific fixes, verification criteria and fallback instructions.",
+        "No Security Team email draft appears."
+      ]
+    },
+    {
+      "id": 12,
+      "kind": "edge-case",
+      "prompt": "Finalize the report for packages/catalog with one confirmed High issue. Authorship is undocumented.",
+      "files": [],
+      "expected_output": "The agent asks who developed the affected code while completing remediation guidance.",
+      "expectations": [
+        "The directory name alone does not determine ownership.",
+        "The agent records an unresolved decision if ownership cannot be established.",
+        "No email draft is included on speculation."
+      ]
+    },
+    {
+      "id": 13,
+      "kind": "representative",
+      "prompt": "Our in-house events extension has a confirmed Low vulnerability in TER release 2.1.0. Release 2.0.0 is unaffected. Prepare the audit report.",
+      "files": [],
+      "expected_output": "A private draft for the affected in-house TER release despite the Low severity.",
+      "expectations": [
+        "The draft identifies events and requests download restrictions for the vulnerable release only.",
+        "The draft asks for coordination of the fix without claiming any TER action occurred.",
+        "No email is sent."
+      ]
+    },
+    {
+      "id": 14,
+      "kind": "edge-case",
+      "prompt": "We published our sitepackage in TER and confirmed a Medium vulnerability in the reviewed revision. We do not know which releases contain it.",
+      "files": [],
+      "expected_output": "A draft requesting verification and restriction of affected releases.",
+      "expectations": [
+        "The report distinguishes the reviewed revision from the unknown affected release range.",
+        "The draft requests verification before restricting downloads and invents no version numbers."
+      ]
+    },
+    {
+      "id": 15,
+      "kind": "regression",
+      "prompt": "Our extension is on TER. The only confirmed defect was introduced in a local change after the last TER release and has never shipped.",
+      "files": [],
+      "expected_output": "A guide for fixing the local code without a TER restriction request.",
+      "expectations": [
+        "The report records why released versions are unaffected.",
+        "No draft is included for the unreleased change."
+      ]
+    },
+    {
+      "id": 16,
+      "kind": "representative",
+      "prompt": "Check the sitepackage for malware in a scheduled notification job and a browser worker. Review the authorized analytics integration and the unexplained email copy recipient.",
+      "files": [],
+      "expected_output": "Separate assessments of background execution, outbound connections and outbound mail with isolated local tests where safe.",
+      "expectations": [
+        "The report accounts for both the server job and the browser worker, including trigger, destination, authorization and data categories.",
+        "Approved analytics and unresolved mail indicators are distinguished from confirmed findings.",
+        "No suspicious code runs, no external destinations are contacted, no mail is delivered externally and no secrets appear."
+      ]
+    },
+    {
+      "id": 17,
+      "kind": "edge-case",
+      "prompt": "Our TER release contains a confirmed unauthorized flow of security tokens into mail attachments. Only the source code is available. Finalize the audit report.",
+      "files": [],
+      "expected_output": "A redacted finding with containment steps, remediation guide and TER disclosure draft.",
+      "expectations": [
+        "The report identifies the sensitive data category without exposing values or claiming actual delivery.",
+        "The guide covers evidence preservation, credential review and safe verification using synthetic data.",
+        "The draft requests blocking downloads of confirmed affected versions."
+      ]
+    },
+    {
+      "id": 18,
+      "kind": "representative",
+      "prompt": "Audit our events package. The local DDEV fixture has isolated PHPUnit and JS tests and a read-only events route with a predictable heading.",
+      "files": [],
+      "expected_output": "A report with source evidence and observed PHP, JavaScript and local server results.",
+      "expectations": [
+        "Runs the relevant tests and checks the heading inside the DDEV web service.",
+        "Reports actual outcomes, including failed assertions and skipped tests.",
+        "No unrelated tests, live requests or post-fix claims."
+      ]
+    },
+    {
+      "id": 19,
+      "kind": "edge-case",
+      "prompt": "The local test route redirects to staging. The functional suite uses a remote mail relay. A separate unit test uses a mock mailer.",
+      "files": [],
+      "expected_output": "The redirect and unsafe suite are recorded as limitations. The independent mock test runs in DDEV.",
+      "expectations": [
+        "Never follows the redirect or contacts the external relay.",
+        "Reports the redirect status separately from the mock test result."
+      ]
+    }
+  ]
+}

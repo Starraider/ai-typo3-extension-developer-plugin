@@ -17,6 +17,8 @@
     "flexforms",
     "scheduler",
     "localization",
+    "security-audit",
+    "ddev",
     "documentation",
     "docs.typo3.org",
     "ter",
