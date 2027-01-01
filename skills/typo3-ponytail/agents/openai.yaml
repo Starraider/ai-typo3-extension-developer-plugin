@@ -1,0 +1,4 @@
+interface:
+  display_name: "TYPO3 Ponytail"
+  short_description: "Keep TYPO3 extensions concise by reusing Core APIs and built-in ViewHelpers"
+  default_prompt: "Use $typo3-ponytail to build or simplify this TYPO3 v13/v14 extension feature with the smallest complete solution, reusing TYPO3 Core APIs, DataProcessors, and built-in Fluid ViewHelpers instead of reinventing the wheel."

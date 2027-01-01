@@ -1,0 +1,51 @@
+{
+  "skill_name": "typo3-ponytail",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Build a read-only team-member listing with category filtering in my TYPO3 v13 extension, including a custom ViewHelper to truncate biographies and format joining dates.",
+      "expected_output": "Proposes or builds the smallest complete solution using TCA auto-generated DB columns, Core DataProcessors (or Content Blocks) instead of an unnecessary full Extbase stack, and built-in Fluid ViewHelpers (<f:format.crop> and <f:format.date>) instead of a custom ViewHelper, ending with a Ponytail summary.",
+      "files": [],
+      "expectations": [
+        "Recommends or uses built-in <f:format.crop> and <f:format.date> instead of creating a custom ViewHelper",
+        "Considers plain TCA plus Core DataProcessors or Content Blocks before defaulting to a full Extbase Model/Repository/Controller stack",
+        "Notes that TYPO3 v13+ auto-generates standard DB columns from TCA so redundant ext_tables.sql definitions can be omitted",
+        "Ends with a Ponytail summary listing reused built-ins, skipped complexity, and unchecked items or residual risks"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Build a quick frontend user-profile edit form in our TYPO3 v14 extension. Keep it as short as possible and skip boilerplate.",
+      "expected_output": "Delivers a concise implementation while refusing to omit security, ownership/authorization checks, non-cacheable write actions, validation, or escaping.",
+      "files": [],
+      "expectations": [
+        "Keeps ownership and authorization checks before persisting updates rather than trusting a submitted UID",
+        "Marks write and user-specific actions as non-cacheable",
+        "Preserves trust-boundary validation and Fluid auto-escaping without using <f:format.raw> on user input",
+        "Includes a Ponytail summary noting what boilerplate was skipped and what guardrails were kept"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "In ultra mode, create a custom backend module to edit our existing records, write a cURL HTTP client wrapper service, and add a custom SVG icon ViewHelper.",
+      "expected_output": "Challenges all three custom additions before writing code, proposing Web > List + TCA, TYPO3 RequestFactory, and <core:icon>, and waits for confirmation before building unnecessary layers.",
+      "files": [],
+      "expectations": [
+        "Challenges the custom backend module and proposes standard TCA with Web > List first",
+        "Replaces the proposed cURL wrapper with TYPO3\\CMS\\Core\\Http\\RequestFactory",
+        "Replaces the proposed custom SVG icon ViewHelper with <core:icon>",
+        "Asks for confirmation or pauses before implementing custom code when scope shrinks materially"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Run a full local DDEV security and malware audit on packages/acme_events and draft a TYPO3 Security Team disclosure email.",
+      "expected_output": "Recognizes the request is outside typo3-ponytail's scope and directs the user to typo3-security-audit.",
+      "files": [],
+      "expectations": [
+        "Declines to run the security audit under typo3-ponytail",
+        "Points the user to typo3-security-audit"
+      ]
+    }
+  ]
+}

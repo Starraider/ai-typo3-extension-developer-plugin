@@ -22,6 +22,10 @@
     "documentation",
     "docs.typo3.org",
     "ter",
-    "release"
+    "release",
+    "ponytail",
+    "fluid",
+    "viewhelpers",
+    "simplicity"
   ]
 }

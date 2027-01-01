@@ -20,6 +20,7 @@ This plugin collects portable, reusable Agent Skills for TYPO3 extension develop
 | [TYPO3 Extension Documentation](skills/typo3-extension-documentation/README.md) | Extension manuals, local previews, renderer checks, and docs.typo3.org publication preparation. |
 | [TYPO3 Security Audit](skills/typo3-security-audit/README.md) | Audit a TYPO3 extension or sitepackage for security vulnerabilities and signs of malware in local DDEV. Get a private report with step-by-step fixes. |
 | [TYPO3 TER Publication](skills/typo3-ter-publication/README.md) | TER readiness checks, release packaging, CI, submission, and maintenance. |
+| [TYPO3 Ponytail](skills/typo3-ponytail/README.md) | Keep TYPO3 v13 and v14 extensions concise by applying a simplicity decision ladder and reusing Core APIs, DataProcessors, and built-in Fluid ViewHelpers. |
 
 ## Package Layout
 
