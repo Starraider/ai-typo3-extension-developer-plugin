@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.0](https://github.com/Starraider/ai-typo3-extension-developer-plugin/compare/v1.3.0...v1.4.0) (2027-01-01)
+
+
+### Features
+
+* add TYPO3 Ponytail skill for concise extension development ([06a1cc3](https://github.com/Starraider/ai-typo3-extension-developer-plugin/commit/06a1cc31725b5d76604b0b3da49f4d4f54ed58c6))
+
 ## [1.3.0](https://github.com/Starraider/ai-typo3-extension-developer-plugin/compare/v1.2.0...v1.3.0) (2027-01-01)
 
 
