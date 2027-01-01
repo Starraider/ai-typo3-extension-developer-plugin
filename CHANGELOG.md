@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/Starraider/ai-typo3-extension-developer-plugin/compare/v1.2.0...v1.3.0) (2027-01-01)
+
+
+### Features
+
+* add detailed coverage report mode and automatic gitignore handling ([2dd1485](https://github.com/Starraider/ai-typo3-extension-developer-plugin/commit/2dd148581353dc880d994b7621b11d75b80ed7cf))
+
 ## [1.2.0](https://github.com/Starraider/ai-typo3-extension-developer-plugin/compare/v1.1.0...v1.2.0) (2027-01-01)
 
 
