@@ -7,7 +7,7 @@ compatibility: Requires a trusted local running DDEV project, a client with shel
 
 # TYPO3 security audit
 
-Deliver one private Markdown report for one named package. Review source and local advisories, then run relevant tests within the verified DDEV project. Preserve application source, dependencies, existing data and DDEV configuration.
+Deliver one private Markdown report for one named package. Review source and local advisories, then run relevant tests within the verified DDEV project. Keep the same depth of investigation in both report modes. Maintain coverage and test records as working notes for this run. Save only the report and its project-root `.gitignore` rule. Preserve application source, dependencies, existing data and DDEV configuration.
 
 ## 1. Verify local development before reading any project code
 
@@ -46,13 +46,13 @@ Apply the [review checklist](references/review.md) to the inventory. Identify th
 
 Always perform the checklist's malware review for both server and browser code before running tests. Account for background execution, outbound connections and outbound mail separately. Trace the trigger, destination, data categories and authorization from local evidence. Never execute suspicious content, resolve external destinations or collect secret values. Distinguish a confirmed unsafe data flow from suspected malicious intent and from actual transmission.
 
-Keep a coverage table with reviewed, partial, blocked or inapplicable status and reasons. A file listing, a dependency check alone or a keyword match cannot complete this step.
+Keep a working coverage table with reviewed, partial, blocked or inapplicable status and reasons. A file listing, a dependency check alone or a keyword match cannot complete this step.
 
 ## 4. Run relevant tests in the DDEV web service
 
 Follow the [DDEV testing guide](references/runtime.md). Select relevant package tests for the PHP and JavaScript behavior reviewed, plus a local server check for applicable web routes. Run every applicable check whose execution path and dependencies are confined to DDEV. Use the existing test setup and synthetic fixtures. A request to review the package authorizes these local checks.
 
-Record each expected result, command, actual observation, exit status and limitation. Skip only checks whose prerequisites or isolation cannot be verified. Continue independent checks and report what blocked each omission. Use “source review only” solely when no runtime check ran. Never present a planned test, skipped suite or redirect as a successful verification.
+Record each expected result, command, actual observation, exit status and limitation in working notes. Skip only checks whose prerequisites or isolation cannot be verified. Continue independent checks and note blockers. Use “source review only” solely when no runtime check ran. Never present a planned test, skipped suite or redirect as a successful verification.
 
 ## 5. Recheck and prioritize
 
@@ -86,7 +86,12 @@ If authorship or TER publication is unknown and changes the decision, ask the us
 
 ## 8. Save and verify the report
 
-Fill the [Markdown template](templates/report.md) in the user's language. Reconcile totals with unique findings and verify that each has a remediation guide. Check the email draft's finding IDs against the eligible set and remove unused sections. Always retain the JavaScript and malware review sections, including negative results, evidence and coverage gaps. If nothing is confirmed, say so within the reviewed scope and retain every limitation. Escape untrusted Markdown or HTML and remove all placeholders and sensitive values.
+Fill the [Markdown template](templates/report.md) in the user's language.
+
+- **Default report.** Summarize passed security checks by area in one or two sentences. Briefly flag material limitations and unresolved risks. Reserve detailed evidence, impact and fix instructions for confirmed vulnerabilities. Omit inventories, individual successful tests, command logs and per-area coverage tables. If no vulnerabilities are confirmed, say so within the reviewed scope and keep the report short.
+- **Detailed report.** Only when the user explicitly asks for a detailed report or a breakdown of all checks, append the [detailed coverage appendix](templates/detailed-coverage.md) to the same Markdown file. Describe each check, its evidence, expected and actual results, successful controls and any limitations. A request for a thorough audit or detailed fixes alone keeps the default report format.
+
+In either mode reconcile totals with unique findings, retain each remediation guide and include any required disclosure draft. Verify that only qualifying finding IDs appear in the draft. Escape untrusted Markdown or HTML and remove unused sections, placeholders and sensitive values.
 
 Send the complete report on stdin using a quoted here-document with a unique delimiter. For example, replace the example body and key:
 
@@ -98,8 +103,9 @@ python3 -I "$AUDIT" save site <<'END_TYPO3_REPORT'
 END_TYPO3_REPORT
 ```
 
-- With no destination, omit `--output` to save `typo3-security-audit-<key>-YYYY-MM-DD.md` at the **DDEV project root**. Use `--output "reports/security"` for a requested folder or `--output "reports/review.md"` for an exact filename. Paths are relative to the project root or absolute host paths within it. The worker creates missing directories.
-- Keep the destination private and outside any served path, including aliases. If a folder is outside the DDEV project, a symlink, public or unwritable, ask for a private in-project location. Never silently redirect. If an automatic name collides, append `-2`, `-3`, etc. before `.md` in the same folder. For an occupied exact filename, request a new name. Never overwrite.
-- Require a zero exit and the worker's byte-verified path. Return the full report path, prioritized counts, first recommended action and coverage gaps. On failure report the blocker accurately. Do not commit, publish or apply fixes.
+- With no destination, **omit `--output`**. The worker creates `security-audits/` under the DDEV project root, adds `/security-audits/` to that project's `.gitignore` and saves `typo3-security-audit-<key>-YYYY-MM-DD.md` there.
+- For an explicit location, pass `--output "reports/security"` for a folder, `--output "reports/review.md"` for an exact file or `--output .` for the project root. Accept project-relative or absolute host paths inside the project. The worker creates missing folders and adds only the final report's exact project-relative path to the root `.gitignore`, preserving existing rules.
+- Keep the destination private and outside any served path, including aliases. If a folder is outside the DDEV project, a symlink, public or unwritable, ask for a private in-project location. Never silently redirect. The worker numbers colliding automatic filenames. For an occupied exact filename, request a new name. Never overwrite.
+- Require a zero exit, the worker's byte-verified path and the expected ignore rule. If `git_verified` is false, disclose that Git metadata was unavailable and only the rule was verified. Return the full report path, prioritized counts, first recommended action and material gaps. Report any save failure accurately. Do not commit, publish or apply fixes.
 
 See the [README](README.md) for setup. The source checkout also includes maintainer cases in `evals/evals.json` and helper tests in `evals/test_helpers.py`.

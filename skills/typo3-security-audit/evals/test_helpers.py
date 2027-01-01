@@ -61,6 +61,10 @@ class Helpers(unittest.TestCase):
 
     def test_raw_web_dispatch_and_absolute_destination(self):
         info = {"status": "running", "approot": str(self.root), "name": "fixture"}
+        self.assertEqual(self.launch(info, "save", "site"), 0)
+        self.assertIsNone(json.loads(self.dispatch.call_args.args[0][-1])["output"])
+        self.assertEqual(self.launch(info, "save", "site", "--output", "."), 0)
+        self.assertEqual(json.loads(self.dispatch.call_args.args[0][-1])["output"], ".")
         self.assertEqual(self.launch(info, "save", "site", "--output", str(self.root / "My Reports")), 0)
         first, second = [call.args[0] for call in self.dispatch.call_args_list]
         self.assertEqual(first, ["ddev", "--skip-hooks", "describe", "-j"])
@@ -166,21 +170,68 @@ class Helpers(unittest.TestCase):
         WORKER["main"]("fixture", {"action": "read", "path": "packages/site/main.js", "start": 2, "lines": 1})
         self.assertEqual(self.out.getvalue().splitlines()[-1], "2\tsecond")
 
-    def test_default_and_custom_reports(self):
-        for output in (".", "reviews/Q1", "My Reports/site.md"):
-            self.out.seek(0)
-            self.out.truncate()
-            WORKER["save_report"](self.root, "site", output, REPORT)
-            path = self.root / json.loads(self.out.getvalue())["verified"]
-            if output.endswith(".md"):
-                self.assertEqual(path, self.root / output)
-            else:
-                self.assertEqual(path.parent, self.root / output)
-                self.assertRegex(path.name, r"^typo3-security-audit-site-\d{4}-\d{2}-\d{2}\.md$")
-            self.assertEqual(path.read_bytes(), REPORT)
-            with self.assertRaises(FileExistsError):
-                WORKER["save_report"](self.root, "site", output, REPORT + b"changed")
-            self.assertEqual(path.read_bytes(), REPORT)
+    def save(self, output=None):
+        self.out.seek(0)
+        self.out.truncate()
+        WORKER["save_report"](self.root, "site", output, REPORT)
+        result = json.loads(self.out.getvalue())
+        self.assertEqual(result["git_verified"], (self.root / ".git").exists())
+        path = self.root / result["verified"]
+        self.assertEqual(path.read_bytes(), REPORT)
+        return path
+
+    def git(self, *args):
+        return subprocess.run(["git", *args], cwd=self.root, capture_output=True).returncode
+
+    def test_default_ignores_entire_directory_once(self):
+        self.assertEqual(self.git("init", "-q"), 0)
+        first = self.save()
+        second = self.save()
+        self.assertEqual(first.parent, self.root / "security-audits")
+        self.assertRegex(first.name, r"^typo3-security-audit-site-\d{4}-\d{2}-\d{2}\.md$")
+        self.assertEqual(second.name, first.stem + "-2.md")
+        self.assertEqual((self.root / ".gitignore").read_text(), "/security-audits/\n")
+        self.assertEqual(self.git("check-ignore", "-q", "security-audits/another.md"), 0)
+        self.assertEqual(self.git("check-ignore", "-q", "other/security-audits/another.md"), 1)
+
+    def test_custom_destinations_ignore_only_literal_report(self):
+        self.assertEqual(self.git("init", "-q"), 0)
+        ignore = self.root / ".gitignore"
+        ignore.write_bytes(b"# existing\r\n/cache/")
+        for output in (".", "reviews/Q1", "My Reports/site[1]*?.md", "security-audits/custom.md"):
+            path = self.save(output)
+            self.assertEqual(path if output.endswith(".md") else path.parent, self.root / output)
+            self.assertEqual(self.git("check-ignore", "-q", str(path)), 0)
+            self.assertEqual(self.git("check-ignore", "-q", str(path.parent / "other.md")), 1)
+        self.assertEqual(self.git("check-ignore", "-q", "My Reports/site1xyz.md"), 1)
+        self.assertTrue(ignore.read_bytes().startswith(b"# existing\r\n/cache/\r\n/"))
+        self.assertNotIn("/security-audits/", ignore.read_text().splitlines())
+        repeat = self.save("reviews/Q1")
+        self.assertTrue(repeat.name.endswith("-2.md"))
+        self.assertIn("/" + repeat.relative_to(self.root).as_posix(), ignore.read_text().splitlines())
+
+    def test_exact_filename_collision_does_not_change_ignore_rules(self):
+        path = self.save("My Reports/site.md")
+        with self.assertRaises(FileExistsError):
+            WORKER["save_report"](self.root, "site", "My Reports/site.md", REPORT + b"changed")
+        self.assertEqual(path.read_bytes(), REPORT)
+        self.assertEqual((self.root / ".gitignore").read_text(), "/My Reports/site.md\n")
+
+    def test_invalid_ignore_file_blocks_report(self):
+        ignore = self.root / ".gitignore"
+        ignore.symlink_to(self.root / ".ddev/config.yaml")
+        with self.assertRaises(ValueError):
+            WORKER["save_report"](self.root, "site", "review.md", REPORT)
+        self.assertFalse((self.root / "review.md").exists())
+        self.assertEqual(ignore.read_text(), "name: fixture\n")
+
+    def test_overriding_nested_rule_blocks_unprotected_report(self):
+        self.assertEqual(self.git("init", "-q"), 0)
+        (self.root / "custom").mkdir()
+        (self.root / "custom/.gitignore").write_text("!report.md\n")
+        with self.assertRaises(ValueError):
+            WORKER["save_report"](self.root, "site", "custom/report.md", REPORT)
+        self.assertFalse((self.root / "custom/report.md").exists())
 
     def test_refuse_unsafe_paths_and_invalid_reports(self):
         (self.root / "alias").symlink_to(self.root.parent)

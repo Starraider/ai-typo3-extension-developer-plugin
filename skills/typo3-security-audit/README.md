@@ -16,9 +16,11 @@ The agent reviews source first, then [runs relevant tests](references/runtime.md
 
 ## Expected outputs
 
-The [report](templates/report.md) defaults to `typo3-security-audit-<key>-YYYY-MM-DD.md` in the project root containing `.ddev/`. Specify a folder or an exact Markdown filename to change the destination. The skill creates missing folders and preserves existing reports. Use a private path inside the project, outside the document root and any other served directories. Keep reports out of public repositories and release archives.
+The [default report](templates/report.md) summarizes passed checks in one or two sentences, flags important gaps and gives details only for confirmed vulnerabilities. Ask for a **detailed report** to include an [appendix](templates/detailed-coverage.md) covering every check, including the evidence for successful results. Both modes run the same audit.
 
-A refused or unverified environment produces no report. The report lists each check, its expected and observed behavior, and reasons for skipped or inconclusive tests. Advisory checks depend on available local data and cannot establish that every dependency is current.
+By default the skill saves `security-audits/typo3-security-audit-<key>-YYYY-MM-DD.md` under the DDEV project root and adds `/security-audits/` to that project's `.gitignore`. If you specify a folder or filename, it adds an ignore rule for **only the report file**. The skill creates missing directories and the root `.gitignore` as needed, preserves existing entries and never overwrites a report. Choose a private destination outside served paths. Git ignore rules do not remove previously tracked files or exclude files from release archives.
+
+A refused or unverified environment produces no report. Advisory checks depend on available local data and cannot establish that every dependency is current.
 
 Every confirmed finding includes a step-by-step fix guide, verification criteria and a safe fallback. The report distinguishes changes you control from fixes that require a vendor or TYPO3 Core update.
 
@@ -33,7 +35,7 @@ The skill never sends a disclosure or changes TER. If ownership or publication i
 
 ## Context requirements
 
-- Identify one package by extension key, Composer name or project-relative path. Supply a trusted local development checkout with an already running DDEV web service and local engine. The client must be able to run shell commands, pass stdin and write the requested report through DDEV.
+- Identify one package by extension key, Composer name or project-relative path. Supply a trusted local development checkout with an already running DDEV web service and local engine. The client needs shell and stdin access, permission to write the report and update the project `.gitignore`, and Git inside DDEV when repository metadata is present.
 - The [launcher](scripts/ddev-audit.py) uses Python 3.9+ on the host and at `/usr/bin/python3` in the web service. DDEV must support JSON describe, raw exec and hook skipping. The [worker](scripts/web.py) checks DDEV identity and rejects explicit non-development TYPO3 contexts. Environment variables cannot prove that a mount is safe. Use a known development copy only.
 - Make lockfiles, build manifests and any relevant advisory snapshots or audit JSON available inside that project. The skill makes no registry requests and starts no extra container.
 - Tests use installed PHPUnit, Node.js, Vitest or Jest where available. Functional tests need isolated local fixtures. The web check uses a read-only route on the web service's loopback port 80. The helper does not isolate arbitrary application code from the network. The agent checks for external dependencies and skips unsafe paths.
@@ -46,7 +48,7 @@ Install the plugin in a compatible Agent Skills client or copy this entire direc
 ## Example prompts
 
 - "Use $typo3-security-audit for packages/acme_events in my local DDEV project. Run the relevant tests and check the local events page."
-- "Review the security of our corporate_site sitepackage, including Fluid and the production bundles in this development copy. Save the Markdown report in reports/security/."
+- "Review our corporate_site sitepackage. Save a detailed report in reports/security/ with all checks and their results."
 - "Audit acme/catalog in DDEV. Use the local advisory JSON in reviews/ and save the report as reviews/catalog.md."
 - "We published events in TER. Check the Scheduler jobs, background requests and notification emails in our DDEV copy. Include the Security Team draft if needed."
 

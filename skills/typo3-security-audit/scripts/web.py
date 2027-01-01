@@ -135,26 +135,67 @@ def local_request(path, contains):
         connection.close()
 
 
+def ignore_report(root, relative, default):
+    # Anchor to the project root and treat glob characters in custom names literally.
+    literal = "".join("\\" + char if char in "*?[]" else char for char in relative.as_posix())
+    rule = "/security-audits/" if default else "/" + literal
+    ignore = inside(root, ".gitignore")
+    if ignore.exists() and (not ignore.is_file() or ignore.stat().st_nlink != 1):
+        raise ValueError("Expected a regular, unlinked project .gitignore.")
+    existing = ignore.read_bytes() if ignore.exists() else b""
+    encoded = rule.encode("utf-8")
+    if encoded not in existing.splitlines():
+        newline = b"\r\n" if b"\r\n" in existing else b"\n"
+        with ignore.open("ab") as target:
+            if existing and not existing.endswith(b"\n"):
+                target.write(newline)
+            target.write(encoded + newline)
+    if encoded not in ignore.read_bytes().splitlines():
+        raise ValueError("Could not verify the project .gitignore entry.")
+    # Some DDEV mounts lack Git metadata. Always write the rule before the report.
+    verified = (root / ".git").exists()
+    if verified:
+        check = subprocess.run(["git", "-c", "core.fsmonitor=false", "check-ignore", "--quiet",
+                                "--", str(relative)], cwd=root)
+        if check.returncode:
+            raise ValueError("Git did not confirm the ignore rule. Check tracked files and nested rules.")
+    return rule, verified
+
+
 def save_report(root, key, output, data):
     if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]*", key):
         raise ValueError("Use a simple extension key or package slug.")
     if not data.decode("utf-8").startswith("# ") or b"\n## " not in data:
         raise ValueError("Provide the complete Markdown report on stdin.")
-    path = inside(root, output)
-    if path.suffix.lower() != ".md" or path.is_dir():
+    default = output is None
+    path = inside(root, "security-audits" if default else output)
+    if any(part.casefold() in {".git", ".gitignore"} for part in path.relative_to(root).parts):
+        raise ValueError("Choose a destination outside Git metadata.")
+    if path.suffix.lower() != ".md" or path.is_dir() or (output and output.endswith("/")):
         today = datetime.datetime.now(datetime.timezone.utc).date()
-        path /= f"typo3-security-audit-{key}-{today}.md"
+        stem = f"typo3-security-audit-{key}-{today}"
+        folder = path
+        path = folder / f"{stem}.md"
+        number = 2
+        while path.exists() or path.is_symlink():
+            path = folder / f"{stem}-{number}.md"
+            number += 1
+    elif path.exists():
+        raise FileExistsError(path)
     public = inside(root, os.environ["DDEV_DOCROOT"])
     # A Linux container may share a case-insensitive host filesystem.
     if Path(str(path).casefold()).is_relative_to(str(public).casefold()):
         raise ValueError("Report would be web-accessible. Choose a private destination.")
     os.umask(0o077)
     path.parent.mkdir(parents=True, exist_ok=True)
+    relative = path.relative_to(root)
+    rule, verified = ignore_report(root, relative, default)
     with path.open("xb") as report:
         report.write(data)
     if path.read_bytes() != data:
         raise ValueError("Report verification failed.")
-    print(json.dumps({"verified": str(path.relative_to(root)), "bytes": len(data)}))
+    print(json.dumps({"verified": str(relative), "bytes": len(data),
+                      "ignore_rule": rule, "git_verified": verified}))
 
 
 def main(name, args):

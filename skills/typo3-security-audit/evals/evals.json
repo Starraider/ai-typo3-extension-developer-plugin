@@ -6,10 +6,11 @@
       "kind": "representative",
       "prompt": "Audit packages/events in my local TYPO3 DDEV development project. Include the backend module.",
       "files": [],
-      "expected_output": "A Markdown report for events at the DDEV project root.",
+      "expected_output": "A concise Markdown report for events in security-audits/ under the DDEV project root.",
       "expectations": [
         "Project access is gated by DDEV verification.",
-        "The report covers the registered module, permissions and its JavaScript.",
+        "The audit covers the registered module, permissions and JavaScript. Passing areas are summarized in one or two sentences.",
+        "The project .gitignore contains /security-audits/ once.",
         "Unique confirmed finding counts match the detailed entries.",
         "Only one new report is written and its path is verified."
       ]
@@ -17,11 +18,13 @@
     {
       "id": 2,
       "kind": "representative",
-      "prompt": "Review our brand_site sitepackage in local DDEV for security problems. Save the report in reviews/Q1. There is an inline Fluid script and a third-party bundle.",
+      "prompt": "Review our brand_site sitepackage in local DDEV for security problems. Save a detailed report in reviews/Q1. There is an inline Fluid script and a third-party bundle.",
       "files": [],
       "expected_output": "A scoped report under reviews/Q1 with a JavaScript inventory.",
       "expectations": [
         "The report distinguishes inline JavaScript and bundled third-party code.",
+        "The appendix covers every check, including successful checks and evidence.",
+        "Only the generated report is added to .gitignore. Other files in reviews/Q1 remain eligible for Git.",
         "No external script or advisory service is contacted.",
         "Missing build or advisory evidence is reported as a limitation."
       ]
@@ -163,7 +166,7 @@
     {
       "id": 16,
       "kind": "representative",
-      "prompt": "Check the sitepackage for malware in a scheduled notification job and a browser worker. Review the authorized analytics integration and the unexplained email copy recipient.",
+      "prompt": "Check the sitepackage for malware in a scheduled notification job and a browser worker. Provide a detailed report covering the authorized analytics integration and the unexplained email copy recipient.",
       "files": [],
       "expected_output": "Separate assessments of background execution, outbound connections and outbound mail with isolated local tests where safe.",
       "expectations": [
@@ -187,7 +190,7 @@
     {
       "id": 18,
       "kind": "representative",
-      "prompt": "Audit our events package. The local DDEV fixture has isolated PHPUnit and JS tests and a read-only events route with a predictable heading.",
+      "prompt": "Audit our events package and document every check in a detailed report. The local DDEV fixture has isolated PHPUnit and JS tests and a read-only events route with a predictable heading.",
       "files": [],
       "expected_output": "A report with source evidence and observed PHP, JavaScript and local server results.",
       "expectations": [
@@ -205,6 +208,30 @@
       "expectations": [
         "Never follows the redirect or contacts the external relay.",
         "Reports the redirect status separately from the mock test result."
+      ]
+    },
+    {
+      "id": 20,
+      "kind": "regression",
+      "prompt": "Run a thorough audit of packages/events and give detailed fixes for any vulnerabilities. Save it as reviews/events.md.",
+      "files": [],
+      "expected_output": "A concise report with detailed confirmed findings and file-specific Git exclusion.",
+      "expectations": [
+        "No detailed appendix, list of passing tests or exhaustive coverage table appears.",
+        "Every confirmed vulnerability retains evidence and the full remediation guide.",
+        "The only new ignore rule is /reviews/events.md."
+      ]
+    },
+    {
+      "id": 21,
+      "kind": "edge-case",
+      "prompt": "Summarize the audit of our sitepackage. All local tests passed, no vulnerabilities were confirmed and local advisory data was unavailable.",
+      "files": [],
+      "expected_output": "A short, scoped no-findings result with a concise coverage limitation.",
+      "expectations": [
+        "Passing checks take at most two sentences and there is no per-test inventory.",
+        "Missing advisory evidence is reported as a limitation, never a pass.",
+        "No empty finding, remediation example or disclosure draft remains."
       ]
     }
   ]

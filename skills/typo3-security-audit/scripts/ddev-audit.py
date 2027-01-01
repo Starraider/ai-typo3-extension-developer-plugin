@@ -24,9 +24,9 @@ def main():
     request = commands.add_parser("request", help="GET one reviewed path on the DDEV web service only")
     request.add_argument("path", help="local path starting with /, never a URL")
     request.add_argument("--contains", help="check for a non-sensitive literal in a small response")
-    save = commands.add_parser("save", help="write the final Markdown report from stdin")
+    save = commands.add_parser("save", help="save Markdown from stdin and update the project's .gitignore")
     save.add_argument("key", help="extension key or safe package slug")
-    save.add_argument("--output", default=".", help="folder or .md file under the DDEV project root")
+    save.add_argument("--output", help="custom project folder or .md file to ignore individually (default: ignore security-audits/)")
     args = parser.parse_args()
     endpoint = os.environ.get("DOCKER_HOST", "")
     if endpoint and not endpoint.startswith(("unix://", "npipe://")):
@@ -39,7 +39,7 @@ def main():
     project = json.loads(info.stdout)["raw"]
     if project["status"] != "running" or Path(project["approot"]).resolve() != root:
         parser.error("Expected this exact DDEV project to be running. No audit performed.")
-    if args.action == "save" and Path(args.output).is_absolute():
+    if args.action == "save" and args.output and Path(args.output).is_absolute():
         try:
             args.output = str(Path(args.output).relative_to(root))
         except ValueError:
